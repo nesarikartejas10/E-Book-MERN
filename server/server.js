@@ -1,7 +1,9 @@
 import app from "./src/app.js";
 import { config } from "./src/config/config.js";
+import connectDb from "./src/config/db.js";
 
-function startServer() {
+async function startServer() {
+  await connectDb();
   const PORT = config.port || 3000;
 
   app.listen(PORT, () => {
