@@ -1,5 +1,6 @@
 import createHttpError from "http-errors";
 import userModel from "./userModel.js";
+import bcrypt from "bcrypt";
 
 const createUser = async (req, res, next) => {
   const { name, email, password } = req.body;
@@ -8,10 +9,14 @@ const createUser = async (req, res, next) => {
   }
 
   try {
+    //check user already exist or not
     const user = await userModel.findOne({ email });
     if (user) {
       return next(createHttpError(400, "User already exist with this email."));
     }
+
+    //password hash
+    const hashedPassword = await bcrypt.hash(password, 10);
   } catch (error) {}
 
   res.json({ message: "User created successfully" });
