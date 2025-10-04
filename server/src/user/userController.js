@@ -1,6 +1,9 @@
 import createHttpError from "http-errors";
 import userModel from "./userModel.js";
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+
+import { config } from "../config/config.js";
 
 const createUser = async (req, res, next) => {
   const { name, email, password } = req.body;
@@ -8,27 +11,28 @@ const createUser = async (req, res, next) => {
     return next(createHttpError(400, "All fields are required"));
   }
 
-  try {
-    //check user already exist or not
-    const user = await userModel.findOne({ email });
-    if (user) {
-      return next(createHttpError(400, "User already exist with this email."));
-    }
+  //check user already exist or not
+  const user = await userModel.findOne({ email });
+  if (user) {
+    return next(createHttpError(400, "User already exist with this email."));
+  }
 
-    //password hash
-    const hashedPassword = await bcrypt.hash(password, 10);
+  //password hash
+  const hashedPassword = await bcrypt.hash(password, 10);
 
-    //create new user
-    const newUser = await userModel.create({
-      name,
-      email,
-      password: hashedPassword,
-    });
+  //create new user
+  const newUser = await userModel.create({
+    name,
+    email,
+    password: hashedPassword,
+  });
 
-    //jwt token generation
-  } catch (error) {}
-
-  res.json({ message: "User created successfully" });
+  //jwt token generation
+  const token = jwt.sign({ sub: newUser._id }, config.jwtSecret, {
+    expiresIn: "7d",
+    algorithm: "HS256",
+  });
+  res.json({ message: "User created successfully", accessToken: token });
 };
 
 export { createUser };
