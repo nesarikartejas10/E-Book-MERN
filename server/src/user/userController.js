@@ -17,6 +17,15 @@ const createUser = async (req, res, next) => {
 
     //password hash
     const hashedPassword = await bcrypt.hash(password, 10);
+
+    //create new user
+    const newUser = await userModel.create({
+      name,
+      email,
+      password: hashedPassword,
+    });
+
+    //jwt token generation
   } catch (error) {}
 
   res.json({ message: "User created successfully" });
