@@ -12,27 +12,41 @@ const createUser = async (req, res, next) => {
   }
 
   //check user already exist or not
-  const user = await userModel.findOne({ email });
-  if (user) {
-    return next(createHttpError(400, "User already exist with this email."));
+  try {
+    const user = await userModel.findOne({ email });
+    if (user) {
+      return next(createHttpError(400, "User already exist with this email."));
+    }
+  } catch (error) {
+    return next(createHttpError(500, "Error while getting user."));
   }
 
-  //password hash
-  const hashedPassword = await bcrypt.hash(password, 10);
+  let newUser;
 
-  //create new user
-  const newUser = await userModel.create({
-    name,
-    email,
-    password: hashedPassword,
-  });
+  try {
+    //password hash
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    //create new user
+    newUser = await userModel.create({
+      name,
+      email,
+      password: hashedPassword,
+    });
+  } catch (error) {
+    return next(createHttpError(500, "Error while creating user."));
+  }
 
   //jwt token generation
-  const token = jwt.sign({ sub: newUser._id }, config.jwtSecret, {
-    expiresIn: "7d",
-    algorithm: "HS256",
-  });
-  res.json({ message: "User created successfully", accessToken: token });
+  try {
+    const token = jwt.sign({ sub: newUser._id }, config.jwtSecret, {
+      expiresIn: "7d",
+      algorithm: "HS256",
+    });
+    res.json({ message: "User created successfully", accessToken: token });
+  } catch (error) {
+    return next(createHttpError(500, "Error while signing jwt token."));
+  }
 };
 
 export { createUser };
