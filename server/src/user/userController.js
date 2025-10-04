@@ -5,7 +5,7 @@ import jwt from "jsonwebtoken";
 
 import { config } from "../config/config.js";
 
-const createUser = async (req, res, next) => {
+const registerUser = async (req, res, next) => {
   const { name, email, password } = req.body;
   if (!name || !email || !password) {
     return next(createHttpError(400, "All fields are required"));
@@ -27,7 +27,7 @@ const createUser = async (req, res, next) => {
     //password hash
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    //create new user
+    //create new user in database
     newUser = await userModel.create({
       name,
       email,
@@ -43,10 +43,16 @@ const createUser = async (req, res, next) => {
       expiresIn: "7d",
       algorithm: "HS256",
     });
-    res.json({ message: "User created successfully", accessToken: token });
+    res
+      .status(201)
+      .json({ message: "User register successfully", accessToken: token });
   } catch (error) {
     return next(createHttpError(500, "Error while signing jwt token."));
   }
 };
 
-export { createUser };
+const loginUser = async (req, res, next) => {
+  res.json("ok");
+};
+
+export { registerUser, loginUser };
