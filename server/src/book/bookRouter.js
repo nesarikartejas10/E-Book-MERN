@@ -1,8 +1,34 @@
 import express from "express";
 import { createBook } from "./bookController.js";
+import multer from "multer";
+import path from "path";
+import fs from "fs";
+import { fileURLToPath } from "url";
 
 const bookRouter = express.Router();
 
-bookRouter.post("/", createBook);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const uploadPath = path.resolve(__dirname, "../../public/data/uploads");
+// Ensure directory exists
+if (!fs.existsSync(uploadPath)) {
+  fs.mkdirSync(uploadPath, { recursive: true });
+}
+
+//file store in local
+const upload = multer({
+  dest: uploadPath,
+  limits: { fileSize: 3e7 },
+});
+
+bookRouter.post(
+  "/",
+  upload.fields([
+    { name: "coverImage", maxCount: 1 },
+    { name: "file", maxCount: 1 },
+  ]),
+  createBook
+);
 
 export default bookRouter;

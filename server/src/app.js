@@ -12,7 +12,7 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/users", userRouter);
-app.use("/api/users", bookRouter);
+app.use("/api/books", bookRouter);
 
 //Global Error Handleing
 app.use(globalErrorHandler);
