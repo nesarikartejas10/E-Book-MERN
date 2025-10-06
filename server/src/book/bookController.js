@@ -49,7 +49,7 @@ const createBook = async (req, res, next) => {
 
     const newBook = await bookModel.create({
       title,
-      author: "68e0af4411f3ee3bd19b84b0",
+      author: req.userId,
       coverImage: uploadResult.secure_url,
       file: bookFileUploadResult.secure_url,
       genre,
