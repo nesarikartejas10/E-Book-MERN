@@ -1,9 +1,13 @@
 import cloudinary from "../config/cloudinary.js";
 import path from "path";
+import bookModel from "./bookModel.js";
+import fs from "fs/promises";
 
 import { fileURLToPath } from "url";
+import createHttpError from "http-errors";
 
 const createBook = async (req, res, next) => {
+  const { title, genre } = req.body;
   console.log(req.files);
 
   const coverImageMimeType = req.files.coverImage[0].mimetype.split("/").at(-1);
@@ -43,7 +47,25 @@ const createBook = async (req, res, next) => {
     console.log("uploadResult", uploadResult);
     console.log("bookFileUploadResult", bookFileUploadResult);
 
-    res.json({});
+    const newBook = await bookModel.create({
+      title,
+      author: "68e0af4411f3ee3bd19b84b0",
+      coverImage: uploadResult.secure_url,
+      file: bookFileUploadResult.secure_url,
+      genre,
+    });
+
+    //delete temp image and pdf from public folder
+    try {
+      await fs.unlink(filePath);
+      await fs.unlink(bookFilePath);
+    } catch (error) {
+      return next(createHttpError(500, "Error while deleting temp files"));
+    }
+
+    res
+      .status(201)
+      .json({ id: newBook._id, message: "Book created successfully" });
   } catch (error) {
     return next(createHttpError(500, "Error while uploading the files."));
   }
