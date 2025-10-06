@@ -19,7 +19,7 @@ if (!fs.existsSync(uploadPath)) {
 //file store in local
 const upload = multer({
   dest: uploadPath,
-  limits: { fileSize: 3e7 },
+  limits: { fileSize: 10 * 1024 * 1024 },
 });
 
 bookRouter.post(
