@@ -1,5 +1,5 @@
 import express from "express";
-import { createBook, listBooks } from "./bookController.js";
+import { createBook, listBooks, getSingleBook } from "./bookController.js";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -34,5 +34,7 @@ bookRouter.post(
 );
 
 bookRouter.get("/", listBooks);
+
+bookRouter.get("/:bookId", getSingleBook);
 
 export default bookRouter;

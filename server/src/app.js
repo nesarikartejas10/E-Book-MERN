@@ -1,7 +1,9 @@
 import express from "express";
+import cors from "cors";
 import globalErrorHandler from "./middlewares/globalErrorHandler.js";
 import userRouter from "./user/userRouter.js";
 import bookRouter from "./book/bookRouter.js";
+import { config } from "./config/config.js";
 
 const app = express();
 

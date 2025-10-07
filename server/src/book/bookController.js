@@ -73,11 +73,24 @@ const createBook = async (req, res, next) => {
 
 const listBooks = async (req, res, next) => {
   try {
-    const books = await bookModel.find();
+    const books = await bookModel.find().populate("author", "name");
     res.json(books);
   } catch (error) {
     return next(createHttpError(500, "Error while getting books"));
   }
 };
 
-export { createBook, listBooks };
+const getSingleBook = async (req, res, next) => {
+  const bookId = req.params.bookId;
+  try {
+    const book = await bookModel.find({ _id: bookId });
+    if (!book) {
+      return next(createHttpError(404, "Book not found"));
+    }
+    return res.json(book);
+  } catch (error) {
+    return next(createHttpError(500, "Error while getting a book"));
+  }
+};
+
+export { createBook, listBooks, getSingleBook };
