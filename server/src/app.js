@@ -6,7 +6,12 @@ import bookRouter from "./book/bookRouter.js";
 import { config } from "./config/config.js";
 
 const app = express();
-
+app.use(
+  cors({
+    origin: config.frontendURL,
+    credentials: true,
+  })
+);
 app.use(express.json());
 
 app.get("/", (req, res) => {
