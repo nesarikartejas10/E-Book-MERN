@@ -71,4 +71,13 @@ const createBook = async (req, res, next) => {
   }
 };
 
-export { createBook };
+const listBooks = async (req, res, next) => {
+  try {
+    const books = await bookModel.find();
+    res.json(books);
+  } catch (error) {
+    return next(createHttpError(500, "Error while getting books"));
+  }
+};
+
+export { createBook, listBooks };
